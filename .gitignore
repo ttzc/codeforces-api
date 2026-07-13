@@ -1,0 +1,21 @@
+# 开发过程文件（spec、计划、参考等，非产物）
+.local/
+
+# Claude Code 本地配置
+.claude/settings.local.json
+
+# 系统垃圾文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 临时文件
+*.tmp
+*.swp
+*.swo
+*~
+
+# 敏感信息 — API key/secret 永远不入库
+*.secret
+*.key
+.env
