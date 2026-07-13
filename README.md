@@ -6,13 +6,13 @@ WorkBuddy Skill — Codeforces 竞赛平台数据查询与分析。
 
 在 `D:/AI_study/learn/codeforces-mcp` 克隆并分析了 `Mohamed-hanfy/codeforces-mcp`（148 行 MCP Server），
 发现三大硬伤：
-1. **只覆盖 9/16 端点** — 缺少 blogEntry.*、contest.hacks、problemset.problems、recentActions、user.blogEntries、user.friends
+1. **只覆盖 9/18 端点** — 缺少 blogEntry.*、contest.hacks、problemset.problems、recentActions、system.status、group.isManager、user.blogEntries、user.friends
 2. **完全无认证** — 不支持 apiKey + apiSig 签名，无法访问 user.friends 等需鉴权端点
 3. **Docker 纯属累赘** — 14 行 Dockerfile 拉一个 200MB+ 镜像跑 stdio 脚本，零价值
 
 **决策**：用 WorkBuddy Skill 替代 MCP Server。
-- 公开端点（15 个）→ WorkBuddy WebFetch 直接调用，零代码零依赖
-- 认证端点（user.friends）→ `scripts/cf_api.py` 计算 SHA512 apiSig 签名，仅用 Python 标准库
+- 公开端点（16 个）→ WorkBuddy WebFetch 直接调用，零代码零依赖
+- 认证端点（user.friends、group.isManager）→ `scripts/cf_api.py` 计算 SHA512 apiSig 签名，仅用 Python 标准库
 - 嵌入竞赛编程领域知识（rating 分段、标签体系、推荐策略），超越纯 API 包装
 
 ## 功能
@@ -30,8 +30,8 @@ WorkBuddy Skill — Codeforces 竞赛平台数据查询与分析。
 
 | 层级 | 方法 | 机制 |
 |------|------|------|
-| 公开（15 个） | blogEntry.*、contest.*、problemset.*、recentActions、user.info/rating/status/blogEntries/ratedList | WorkBuddy `WebFetch` → `https://codeforces.com/api/{method}?{params}` |
-| 认证（1 个） | user.friends | `scripts/cf_api.py` + `--key` + `--secret` |
+| 公开（16 个） | blogEntry.*、contest.*、problemset.*、recentActions、system.status、user.info/rating/status/blogEntries/ratedList | WorkBuddy `WebFetch` → `https://codeforces.com/api/{method}?{params}` |
+| 认证（2 个） | user.friends、group.isManager | `scripts/cf_api.py` + `--key` + `--secret` |
 
 ### 关键设计决策
 
@@ -56,8 +56,9 @@ git clone git@github.com:ttzc/codeforces-api.git ~/.workbuddy/skills/codeforces-
 
 ### Codeforces 官方
 - **API 文档**：https://codeforces.com/apiHelp
+- **API 方法列表**：https://codeforces.com/apiHelp/methods
+- **API 对象结构**：https://codeforces.com/apiHelp/objects
 - **API Key 设置**：https://codeforces.com/settings/api
-- **返回对象文档**：https://codeforces.com/apiHelp/objects
 
 ### 参考项目
 | 项目 | 语言 | 链接 | 参考价值 |

@@ -19,7 +19,7 @@ SKILL.md                        # Entry point: triggers, workflow tree, API quic
 scripts/
   cf_api.py                     # Authenticated API caller (stdlib only, SHA512 apiSig)
 references/
-  api_endpoints.md              # Complete documentation for all 16 API methods
+  api_endpoints.md              # Complete documentation for all 18 API methods
   auth_guide.md                 # Codeforces auth mechanism (apiSig computation)
   domain_knowledge.md           # Competitive programming domain knowledge
 assets/                         # (empty, reserved)
@@ -29,8 +29,8 @@ assets/                         # (empty, reserved)
 
 | Tier | Methods | Mechanism |
 |------|---------|-----------|
-| Public (15 methods) | blogEntry.*, contest.*, problemset.*, recentActions, user.info/rating/status/blogEntries/ratedList | WorkBuddy `WebFetch` -> `https://codeforces.com/api/{method}?{params}` |
-| Authenticated (1 method) | user.friends | `scripts/cf_api.py` with `--key` and `--secret` |
+| Public (16 methods) | blogEntry.*, contest.*, problemset.*, recentActions, system.status, user.info/rating/status/blogEntries/ratedList | WorkBuddy `WebFetch` -> `https://codeforces.com/api/{method}?{params}` |
+| Authenticated (2 methods) | user.friends, group.isManager | `scripts/cf_api.py` with `--key` and `--secret` |
 
 ### Key Design Decisions
 

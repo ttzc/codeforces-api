@@ -14,7 +14,7 @@ license: MIT
 # Codeforces API 查询与分析
 
 通过 Codeforces 官方 API 查询比赛、用户、题库、博客等数据。
-**全部 16 个 API 端点均可用**（15 公开 + 1 需认证）。
+**全部 18 个 API 端点均可用**（16 公开 + 2 需认证）。
 
 ## 触发条件
 
@@ -57,13 +57,16 @@ license: MIT
 │   ├── 博客内容                 → blogEntry.view
 │   └── 博客评论                 → blogEntry.comments
 │
-└── 其他 ────────────── recentActions
-    └── CF 最近动态              → recentActions
+├── 系统与群组 ───────── 其他端点
+│   ├── CF 最近动态              → recentActions
+│   ├── 系统健康状态             → system.status
+│   └── 群组成员管理（需认证）   → group.isManager
+│
 ```
 
 ## 公开端点速查表
 
-以下 15 个端点**直接用 WebFetch 调用**，无需任何脚本：
+以下 16 个端点**直接用 WebFetch 调用**，无需任何脚本：
 
 | 方法 | 必需参数 | WebFetch URL |
 |---|---|---|
@@ -77,6 +80,7 @@ license: MIT
 | problemset.problems | — | `https://codeforces.com/api/problemset.problems` |
 | problemset.recentStatus | count | `https://codeforces.com/api/problemset.recentStatus?count={n}` |
 | recentActions | maxCount | `https://codeforces.com/api/recentActions?maxCount={n}` |
+| system.status | — | `https://codeforces.com/api/system.status` |
 | user.blogEntries | handle | `https://codeforces.com/api/user.blogEntries?handle={h}` |
 | user.info | handles | `https://codeforces.com/api/user.info?handles={h}` |
 | user.ratedList | — | `https://codeforces.com/api/user.ratedList` |
@@ -87,14 +91,29 @@ license: MIT
 
 ## 认证端点
 
-### user.friends（好友列表）
+以下 2 个端点需要认证，调用 `scripts/cf_api.py` 计算 SHA512 签名：
 
-这是唯一需要认证的端点。调用 `scripts/cf_api.py` 计算 SHA512 签名：
+### user.friends — 好友列表
 
 ```bash
 python scripts/cf_api.py user.friends --key YOUR_KEY --secret YOUR_SECRET
 python scripts/cf_api.py user.friends onlyOnline=true --key YOUR_KEY --secret YOUR_SECRET
 ```
+
+### group.isManager — 群组管理权限
+
+判断指定用户是否为某个 Codeforces 群组（Group）的管理员。
+
+```bash
+python scripts/cf_api.py group.isManager groupCode=GROUP_CODE handles=username1 --key YOUR_KEY --secret YOUR_SECRET
+```
+
+| 参数 | 类型 | 说明 |
+|---|---|---|
+| `groupCode` | string | 必填，群组代码（群组 URL 中的标识） |
+| `handles` | string | 必填，分号分隔的用户 handle 列表，最多 10000 个 |
+
+**返回**: 一个 map，key 为 handle，value 为 boolean（是否管理员）。
 
 **前置条件**: 用户需要 Python 3.11+（使用 `uv` 管理，脚本仅依赖标准库）。
 
@@ -107,10 +126,13 @@ python scripts/cf_api.py user.friends onlyOnline=true --key YOUR_KEY --secret YO
 
 ## 频率限制
 
-Codeforces API 限制：**每 2 秒最多 1 次请求**。
+Codeforces API 限制：
+- **公开请求**：每 2 秒最多 1 次请求
+- **认证请求**（带 apiKey + apiSig）：最高 **每秒 5 次**请求
 
 当需要多次请求时（如批量查多个用户、翻页查提交记录）：
-- 每次 WebFetch / cf_api.py 调用后等待至少 2 秒
+- 公开请求每次 WebFetch 调用后等待至少 2 秒
+- 认证请求（cf_api.py）可更快，但仍建议至少间隔 200ms
 - 如果收到 HTTP 429 或 `status=FAILED` 带限流提示，等待 5 秒后重试
 
 ## 领域知识参考

@@ -300,7 +300,7 @@
 
 **参数:** `onlyOnline` (bool) — 可选，仅返回在线好友
 
-**认证:** **是**（唯一需要认证的端点）
+**认证:** **是**
 
 **调用方式:**
 ```bash
@@ -312,7 +312,26 @@ python scripts/cf_api.py user.friends onlyOnline=true --key YOUR_KEY --secret YO
 
 ---
 
-## 其他（1 个）
+### group.isManager ⚠️ 需要认证
+
+判断指定用户是否为某个 Codeforces 群组（Group）的管理员。
+
+**参数:**
+- `groupCode` (string) — 必填，群组代码
+- `handles` (string) — 必填，分号分隔的 handle 列表，最多 10000 个
+
+**认证:** **是**
+
+**调用方式:**
+```bash
+python scripts/cf_api.py group.isManager groupCode=XYZ handles=alice --key YOUR_KEY --secret YOUR_SECRET
+```
+
+**返回:** `result` 是一个 map，key 为 handle 字符串，value 为 boolean（是否为管理员）。
+
+---
+
+## 其他（2 个）
 
 ### recentActions
 
@@ -329,9 +348,29 @@ python scripts/cf_api.py user.friends onlyOnline=true --key YOUR_KEY --secret YO
 
 ---
 
+### system.status
+
+获取 Codeforces 系统健康状态。
+
+**参数:** 无
+
+**认证:** 否
+
+**URL 模板:**
+`https://codeforces.com/api/system.status`
+
+**返回:** `result` 含 `rows` 数组，每行是一个基础设施指标：
+- `MQ messages received recently` — MQ 消息队列状态
+- `Recently submitted submissions` — 最近 5 分钟提交数
+- `Recently judged submissions` — 最近 5 分钟评测数
+- `Keeper ping` — 核心服务心跳
+- `Problem repository availability` — 题库可用性
+
+---
+
 ## 通用说明
 
 - 所有公开端点直接通过 HTTP GET 调用，无需任何额外处理
 - 返回 JSON 中 `status=FAILED` 时，`comment` 字段包含错误原因
-- 频率限制在 **服务端强制执行**，超频返回 429 或 FAILED
+- 频率限制：公开请求每 2 秒 1 次，认证请求最高每秒 5 次；超频返回 429 或 FAILED
 - 批量查询 handle 用分号 `;` 分隔，一次最多查约 10000 个

@@ -3,9 +3,9 @@
 
 Usage:
     python cf_api.py user.friends --key KEY --secret SECRET
-    python cf_api.py user.friends onlyOnline=true --key KEY --secret SECRET
+    python cf_api.py group.isManager groupCode=GROUP handles=alice --key KEY --secret SECRET
 
-This script only handles authenticated endpoints (currently only user.friends).
+This script handles authenticated endpoints (user.friends, group.isManager).
 Public endpoints should be called directly via WebFetch on:
     https://codeforces.com/api/{methodName}?{params}
 """
@@ -123,12 +123,12 @@ def main() -> None:
         description='Codeforces API authenticated request client (stdlib-only)',
         epilog='Examples:\n'
                '  python cf_api.py user.friends --key xxx --secret yyy\n'
-               '  python cf_api.py user.friends onlyOnline=true --key xxx --secret yyy',
+               '  python cf_api.py group.isManager groupCode=XYZ handles=alice --key xxx --secret yyy',
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
         'method',
-        help='API method name (e.g. user.friends)',
+        help='API method name (e.g. user.friends, group.isManager)',
     )
     parser.add_argument(
         'params', nargs='*', metavar='param=value',
