@@ -14,6 +14,7 @@ desktop.ini
 *.swp
 *.swo
 *~
+__pycache__/
 
 # 敏感信息 — API key/secret 永远不入库
 *.secret

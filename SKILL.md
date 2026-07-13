@@ -1,0 +1,135 @@
+---
+name: codeforces-api
+description: >
+  Codeforces 竞赛平台数据查询与分析。支持：比赛查询（列表/排名/rating变化/提交/hack）、
+  用户查询（信息/rating历史/提交记录/博客）、题库检索（按标签/rating筛选）、
+  博客阅读、最近动态。公开端点通过 WebFetch 直接调用，需认证端点（user.friends）
+  通过 scripts/cf_api.py 计算 apiSig 签名。
+  当用户提到 Codeforces/CF/CF比赛/CF rating/CF提交/CF题目 时触发。
+  不适用于非 Codeforces 平台（如 AtCoder/洛谷/LeetCode）。
+agent_created: true
+license: MIT
+---
+
+# Codeforces API 查询与分析
+
+通过 Codeforces 官方 API 查询比赛、用户、题库、博客等数据。
+**全部 16 个 API 端点均可用**（15 公开 + 1 需认证）。
+
+## 触发条件
+
+以下任意关键词或场景均触发本 Skill：
+- 提到 **Codeforces / CF / CF比赛 / CF rating / CF提交 / CF题目 / CF用户 / CF博客**
+- 查询比赛排名、rating 变化、Hack 记录
+- 查询用户信息、rating 历史、提交记录
+- 搜索或推荐题目（按标签、rating 范围）
+- 查看博客内容或评论
+- 需要调用 `user.friends`（好友列表）
+
+**不触发**: 其他 OJ 平台（AtCoder / 洛谷 / LeetCode / CodeChef 等）。
+
+## 工作流决策树
+
+根据用户意图选择端点分组，详细参数查阅 `references/api_endpoints.md`：
+
+```
+用户意图
+├── 比赛相关 ─────────── contest.* 端点
+│   ├── 比赛列表                → contest.list
+│   ├── 比赛排名                → contest.standings
+│   ├── 比赛后 rating 变化      → contest.ratingChanges
+│   ├── 比赛提交状态            → contest.status
+│   └── 比赛 Hack 记录          → contest.hacks
+│
+├── 用户相关 ─────────── user.* 端点
+│   ├── 用户信息 / rating       → user.info
+│   ├── rating 变化历史          → user.rating
+│   ├── 用户提交记录             → user.status
+│   ├── 用户博客列表             → user.blogEntries
+│   ├── 有 rating 用户列表      → user.ratedList
+│   └── 好友列表（需认证）       → user.friends
+│
+├── 题库相关 ─────────── problemset.* 端点
+│   ├── 搜索题目                 → problemset.problems
+│   └── 最近提交                 → problemset.recentStatus
+│
+├── 博客相关 ─────────── blogEntry.* 端点
+│   ├── 博客内容                 → blogEntry.view
+│   └── 博客评论                 → blogEntry.comments
+│
+└── 其他 ────────────── recentActions
+    └── CF 最近动态              → recentActions
+```
+
+## 公开端点速查表
+
+以下 15 个端点**直接用 WebFetch 调用**，无需任何脚本：
+
+| 方法 | 必需参数 | WebFetch URL |
+|---|---|---|
+| blogEntry.comments | blogEntryId | `https://codeforces.com/api/blogEntry.comments?blogEntryId={id}` |
+| blogEntry.view | blogEntryId | `https://codeforces.com/api/blogEntry.view?blogEntryId={id}` |
+| contest.hacks | contestId | `https://codeforces.com/api/contest.hacks?contestId={id}` |
+| contest.list | — | `https://codeforces.com/api/contest.list` |
+| contest.ratingChanges | contestId | `https://codeforces.com/api/contest.ratingChanges?contestId={id}` |
+| contest.standings | contestId | `https://codeforces.com/api/contest.standings?contestId={id}` |
+| contest.status | contestId | `https://codeforces.com/api/contest.status?contestId={id}` |
+| problemset.problems | — | `https://codeforces.com/api/problemset.problems` |
+| problemset.recentStatus | count | `https://codeforces.com/api/problemset.recentStatus?count={n}` |
+| recentActions | maxCount | `https://codeforces.com/api/recentActions?maxCount={n}` |
+| user.blogEntries | handle | `https://codeforces.com/api/user.blogEntries?handle={h}` |
+| user.info | handles | `https://codeforces.com/api/user.info?handles={h}` |
+| user.ratedList | — | `https://codeforces.com/api/user.ratedList` |
+| user.rating | handle | `https://codeforces.com/api/user.rating?handle={h}` |
+| user.status | handle | `https://codeforces.com/api/user.status?handle={h}` |
+
+> 可选参数、多值格式、返回结构详见 `references/api_endpoints.md`。
+
+## 认证端点
+
+### user.friends（好友列表）
+
+这是唯一需要认证的端点。调用 `scripts/cf_api.py` 计算 SHA512 签名：
+
+```bash
+python scripts/cf_api.py user.friends --key YOUR_KEY --secret YOUR_SECRET
+python scripts/cf_api.py user.friends onlyOnline=true --key YOUR_KEY --secret YOUR_SECRET
+```
+
+**前置条件**: 用户需要 Python 3.11+（使用 `uv` 管理，脚本仅依赖标准库）。
+
+**获取 API Key**:
+1. 登录 https://codeforces.com/settings/api
+2. 点击 "Generate" 获取 key 和 secret
+3. 将 key 和 secret 通过命令行参数传入（**不要写入任何文件**）
+
+详细的 apiSig 签名原理见 `references/auth_guide.md`。
+
+## 频率限制
+
+Codeforces API 限制：**每 2 秒最多 1 次请求**。
+
+当需要多次请求时（如批量查多个用户、翻页查提交记录）：
+- 每次 WebFetch / cf_api.py 调用后等待至少 2 秒
+- 如果收到 HTTP 429 或 `status=FAILED` 带限流提示，等待 5 秒后重试
+
+## 领域知识参考
+
+以下知识用于增强查询质量和结果解读，详见 `references/domain_knowledge.md`：
+
+| 知识领域 | 用途 |
+|---|---|
+| Rating 分段（灰绿青蓝紫橙红） | 解读用户水平，输出时标注颜色 |
+| 题目标签中文解释 | 理解 `dfs and similar` = 深度优先搜索等 |
+| 比赛类型（Div1–4 / Edu / Global） | 理解比赛难度定位 |
+| 提交状态（OK / WA / TLE / ...） | 解读提交结果 |
+| 练习推荐策略 | 按 rating±200、薄弱标签推荐题目 |
+
+## 输出格式约定
+
+- **用户信息**用表格展示：handle、rating（配颜色标记）、rank、maxRating
+- **提交记录**用表格展示：题目、状态（✅ OK / ❌ WA / ⏱ TLE 等）、语言、时间
+- **比赛排名**展示前 10 名，超过则说明总数
+- **题目推荐**列表格式：题目链接（`contestId/index`）、名称、rating、标签、通过人数
+- **rating 变化**如数据超过 20 条，只展示最近 20 场
+- 所有 API 返回的 `creationTimeSeconds` 转为可读日期（YYYY-MM-DD HH:MM）
