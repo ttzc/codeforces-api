@@ -1,6 +1,6 @@
 # Codeforces API 认证指南
 
-> 仅 `user.friends` 端点需要认证（查询用户好友列表）。其余 15 个公开端点无需认证。
+> `user.friends` 和 `group.isManager` 两个端点需要认证。其余 16 个公开端点无需认证。
 > 认证脚本 `scripts/cf_api.py` 已经封装了下面所有步骤，本文档解释其原理。
 
 ## 一、获取 API Key

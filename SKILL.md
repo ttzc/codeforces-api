@@ -3,7 +3,7 @@ name: codeforces-api
 description: >
   Codeforces 竞赛平台数据查询与分析。支持：比赛查询（列表/排名/rating变化/提交/hack）、
   用户查询（信息/rating历史/提交记录/博客）、题库检索（按标签/rating筛选）、
-  博客阅读、最近动态。公开端点通过 WebFetch 直接调用，需认证端点（user.friends）
+  博客阅读、最近动态。公开端点通过 WebFetch 直接调用，需认证端点（user.friends、group.isManager）
   通过 scripts/cf_api.py 计算 apiSig 签名。
   当用户提到 Codeforces/CF/CF比赛/CF rating/CF提交/CF题目 时触发。
   不适用于非 Codeforces 平台（如 AtCoder/洛谷/LeetCode）。
