@@ -20,16 +20,16 @@ Codeforces 使用 Elo 变体（similar to Glicko）计算 rating。以下是完�
 | International Grandmaster | `2600 – 2999` | `#FF0000` (红) | IGM |
 | Legendary Grandmaster | `≥ 3000` | `#FF0000` + 首字母黑色 | LGM |
 
-> **注意**: 部分颜色代码会在不同名称重复（如 M/IM 都橙色，GM/IGM 都红色）。输出时用 rating 值区分段位。
+> **注意**: 部分颜色代码会在不同名称重复（如 M/IM 都橙色 2100–2399，GM/IGM 都红色 2400–2999）。输出时用 rating 值区分段位。当用户问"橙名是什么段位"时，应回答 2100–2399（包含 Master 和 International Master）。
 
 ## 二、题目难度与 Rating 对应
 
 - **题目 rating** ≈ 能稳定 AC 该题的选手 rating（50% 概率 AC）
 - **推荐练习范围**: 用户 rating **±200**
   - 例如 rating 1600 的 Expert 适合选 1400–1800 的题目
-  - rating 偏低（+0 ~ +100）：巩固基础
-  - rating 匹配（±100）：维持水平
-  - rating 偏高（+100 ~ +200）：挑战提升
+  - 巩固基础（偏简单）：`用户Rating - 200` 到 `用户Rating - 50`
+  - 维持水平（匹配）：`用户Rating - 50` 到 `用户Rating + 50`
+  - 挑战提升（偏难）：`用户Rating + 50` 到 `用户Rating + 200`
 
 ## 三、标签分类体系（中文解释）
 
@@ -80,7 +80,7 @@ Codeforces 使用 Elo 变体（similar to Glicko）计算 rating。以下是完�
 ### 特殊类型
 | 标签 | 中文解释 |
 |---|---|
-| `*special` | 特殊题（CF 内部标记，通常是 April Fools 等特殊场） |
+| `*special` | 特殊题型标记（包含愚人节玩笑、非标准输入输出、提交答案题等），练习价值相对常规题较低 |
 | `interactive` | 交互题：需要通过输入输出和裁判程序交互 |
 | `2-sat` | 2-SAT 问题：布尔变量满足性问题 |
 
@@ -88,12 +88,12 @@ Codeforces 使用 Elo 变体（similar to Glicko）计算 rating。以下是完�
 
 | 比赛类型 | Rating 限制 | 难度定位 |
 |---|---|---|
-| **Div.1** | rating ≥ 1900 | 高难度，面向 CM 及以上 |
-| **Div.2** | rating < 2100 | 中等难度，面向 EXP 及以下 |
+| **Div.1** | rating ≥ 1900 | 高难度，面向 CM 及以上（1900–2099 可二选一报名 Div.1/Div.2；≥2100 强制只能 Div.1） |
+| **Div.2** | rating < 2100 | 中等难度，面向 EXP 及以下（1900–2099 可二选一报名 Div.1/Div.2） |
 | **Div.3** | rating < 1600 | 较低难度，面向 SPC 及以下 |
 | **Div.4** | rating < 1400 | 入门难度，面向 PUP 及以下 |
 | **Div.1 + Div.2** | 无限制 | 联合比赛，不同级别不同题 |
-| **Educational Round** | 无限制（通常是 Div.2 难度） | 教育性质，赛后 12h 开放 hack |
+| **Educational Round** | 无限制 | 全难度覆盖（简单至极难），面向所有 Rating 开放，赛后 12h 开放 Hack 阶段 |
 | **Global Round** | 无限制 | 全球赛，题目质量高 |
 | **ICPC-style** | 按队伍 | ICPC 规则（即时反馈） |
 
@@ -108,7 +108,7 @@ Codeforces 使用 Elo 变体（similar to Glicko）计算 rating。以下是完�
 | `RUNTIME_ERROR` | RE | 运行时错误（除零、越界、栈溢出等） |
 | `COMPILATION_ERROR` | CE | 编译错误 |
 | `CHALLENGED` | — | Hack 成功（比赛中被他人 Hack 掉的提交） |
-| `SKIPPED` | — | 被跳过（通常因为同一题目有另一个 AC 提交） |
+| `SKIPPED` | — | 被跳过（通常因反作弊查重判定、系统重测覆盖，或因同一题目有更早的 AC 提交而被系统忽略） |
 | `REJECTED` | — | 被拒绝（Hack 尝试失败） |
 | `PRESENTATION_ERROR` | PE | 格式错误（CF 极少出现） |
 
@@ -127,5 +127,5 @@ Codeforces 使用 Elo 变体（similar to Glicko）计算 rating。以下是完�
 
 ### 策略 3：综合推荐
 - 结合 rating 范围和薄弱标签
-- 避开 `*special` 标签题（通常是趣味题，对练习价值较低）
+- 避开 `*special` 标签题（特殊题型，练习价值相对较低）
 - 优先选有 tag 的题（无标签题质量参差不齐）
