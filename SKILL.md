@@ -89,6 +89,34 @@ license: MIT
 
 > 可选参数、多值格式、返回结构详见 `references/api_endpoints.md`。
 
+## WebFetch 环境注意事项（Claude Code 特有）
+
+> ⚠️ 本节仅适用于 **Claude Code** 环境。WorkBuddy、OpenClaw 等其他 agent 不受影响——
+> 它们的 fetch 实现不做 claude.ai 预检查,可直接访问 codeforces.com,无需任何额外配置。
+
+公开端点默认通过 WebFetch 调用。**Claude Code 的 WebFetch** 在抓取目标 URL 前,会先请求
+`https://claude.ai/api/web/domain_info?domain=<目标域名>` 做一次安全校验:
+
+- 若网络环境中 **claude.ai 被墙或被企业防火墙拦截**,该预检查失败,WebFetch 报错
+  `Unable to verify if domain ... is safe to fetch`,即使目标站(codeforces.com)本身可正常访问。
+- 即便开启全局代理,只要代理未正确处理对 claude.ai 的请求,WebFetch 仍会失败。
+
+**解决方案(任选其一):**
+
+1. **关闭预检查(推荐)**:在用户级 settings.json 加入:
+   ```json
+   { "skipWebFetchPreflight": true }
+   ```
+   修改后需重启 Claude Code 生效。
+2. **curl 兜底**:WebFetch 不可用时,改用 Bash 执行 curl 直连 API,返回与 WebFetch 一致:
+   ```bash
+   curl -s "https://codeforces.com/api/user.info?handles=tourist"
+   ```
+   返回 JSON 形如 `{"status":"OK","result":[...]}`,其中 `result` 字段即各端点文档描述的结构。
+
+> 认证端点(user.friends、group.isManager)在任何 agent 下都不受影响——它们走 `scripts/cf_api.py`,
+> 用 urllib 直接请求 codeforces.com,不经过 WebFetch 预检查。
+
 ## 认证端点
 
 以下 2 个端点需要认证，调用 `scripts/cf_api.py` 计算 SHA512 签名：
